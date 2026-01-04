@@ -1,8 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using EmpManagementWebApp.Data;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace EmpManagementWebApp
 {
@@ -13,5 +9,4 @@ namespace EmpManagementWebApp
         public string Name { get; set; } = "";
         public decimal Salary { get; set; }
     }
-
 }

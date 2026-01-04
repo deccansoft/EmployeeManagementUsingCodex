@@ -11,6 +11,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Threading.RateLimiting;
 using EmpManagementWebApp.Models;
+using EmpManagementWebApp.BO;
+using EmpManagementWebApp.DAO;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<EmpManagementWebAppContext>(options =>
@@ -50,6 +52,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     })
     .AddEntityFrameworkStores<EmpManagementWebAppContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddScoped<IEmployeesDao, EmployeesDao>();
+builder.Services.AddScoped<IEmployeesBo, EmployeesBo>();
 
 builder.Services.AddAuthentication(options =>
     {

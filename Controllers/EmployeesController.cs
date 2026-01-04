@@ -6,23 +6,23 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using EmpManagementWebApp;
-using EmpManagementWebApp.Data;
+using EmpManagementWebApp.BO;
 
 namespace EmpManagementWebApp.Controllers
 {
     public class EmployeesController : Controller
     {
-        private readonly EmpManagementWebAppContext _context;
+        private readonly IEmployeesBo _employeesBo;
 
-        public EmployeesController(EmpManagementWebAppContext context)
+        public EmployeesController(IEmployeesBo employeesBo)
         {
-            _context = context;
+            _employeesBo = employeesBo;
         }
 
         // GET: Employees
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Employees.ToListAsync());
+            return View(await _employeesBo.GetAllAsync());
         }
 
         // GET: Employees/Details/5
@@ -33,8 +33,7 @@ namespace EmpManagementWebApp.Controllers
                 return NotFound();
             }
 
-            var employee = await _context.Employees
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var employee = await _employeesBo.GetByIdAsync(id.Value);
             if (employee == null)
             {
                 return NotFound();
@@ -58,8 +57,7 @@ namespace EmpManagementWebApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Add(employee);
-                await _context.SaveChangesAsync();
+                await _employeesBo.AddAsync(employee);
                 return RedirectToAction(nameof(Index));
             }
             return View(employee);
@@ -73,7 +71,7 @@ namespace EmpManagementWebApp.Controllers
                 return NotFound();
             }
 
-            var employee = await _context.Employees.FindAsync(id);
+            var employee = await _employeesBo.GetByIdAsync(id.Value);
             if (employee == null)
             {
                 return NotFound();
@@ -97,12 +95,11 @@ namespace EmpManagementWebApp.Controllers
             {
                 try
                 {
-                    _context.Update(employee);
-                    await _context.SaveChangesAsync();
+                    await _employeesBo.UpdateAsync(employee);
                 }
                 catch (DbUpdateConcurrencyException)
                 {
-                    if (!EmployeeExists(employee.Id))
+                    if (!await EmployeeExistsAsync(employee.Id))
                     {
                         return NotFound();
                     }
@@ -124,8 +121,7 @@ namespace EmpManagementWebApp.Controllers
                 return NotFound();
             }
 
-            var employee = await _context.Employees
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var employee = await _employeesBo.GetByIdAsync(id.Value);
             if (employee == null)
             {
                 return NotFound();
@@ -139,19 +135,18 @@ namespace EmpManagementWebApp.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var employee = await _context.Employees.FindAsync(id);
+            var employee = await _employeesBo.GetByIdAsync(id);
             if (employee != null)
             {
-                _context.Employees.Remove(employee);
+                await _employeesBo.DeleteAsync(employee);
             }
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
-        private bool EmployeeExists(int id)
+        private Task<bool> EmployeeExistsAsync(int id)
         {
-            return _context.Employees.Any(e => e.Id == id);
+            return _employeesBo.ExistsAsync(id);
         }
     }
 }
