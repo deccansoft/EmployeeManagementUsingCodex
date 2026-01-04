@@ -2,12 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using EmpManagementWebApp;
+using EmpManagementWebApp.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace EmpManagementWebApp.Data
 {
-    public class EmpManagementWebAppContext : DbContext
+    public class EmpManagementWebAppContext : IdentityDbContext<ApplicationUser>
     {
         public EmpManagementWebAppContext (DbContextOptions<EmpManagementWebAppContext> options)
             : base(options)
