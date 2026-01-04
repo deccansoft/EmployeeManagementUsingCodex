@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using EmpManagementWebApp;
-using EmpManagementWebApp.Data;
 using Microsoft.AspNetCore.Authorization;
+using EmpManagementWebApp.BO;
 
 namespace EmpManagementWebApp.Controllers
 {
@@ -16,25 +16,25 @@ namespace EmpManagementWebApp.Controllers
     //[Authorize]
     public class EmployeesAPIController : ControllerBase
     {
-        private readonly EmpManagementWebAppContext _context;
+        private readonly IEmployeesBo _employeesBo;
 
-        public EmployeesAPIController(EmpManagementWebAppContext context)
+        public EmployeesAPIController(IEmployeesBo employeesBo)
         {
-            _context = context;
+            _employeesBo = employeesBo;
         }
 
         // GET: api/EmployeesAPI
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Employee>>> GetEmployees()
         {
-            return await _context.Employees.ToListAsync();
+            return await _employeesBo.GetAllAsync();
         }
 
         // GET: api/EmployeesAPI/5
         [HttpGet("{id}")]
         public async Task<ActionResult<Employee>> GetEmployee(int id)
         {
-            var employee = await _context.Employees.FindAsync(id);
+            var employee = await _employeesBo.GetByIdAsync(id);
 
             if (employee == null)
             {
@@ -54,15 +54,13 @@ namespace EmpManagementWebApp.Controllers
                 return BadRequest();
             }
 
-            _context.Entry(employee).State = EntityState.Modified;
-
             try
             {
-                await _context.SaveChangesAsync();
+                await _employeesBo.UpdateAsync(employee);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!EmployeeExists(id))
+                if (!await EmployeeExistsAsync(id))
                 {
                     return NotFound();
                 }
@@ -80,8 +78,7 @@ namespace EmpManagementWebApp.Controllers
         [HttpPost]
         public async Task<ActionResult<Employee>> PostEmployee(Employee employee)
         {
-            _context.Employees.Add(employee);
-            await _context.SaveChangesAsync();
+            await _employeesBo.AddAsync(employee);
 
             return CreatedAtAction("GetEmployee", new { id = employee.Id }, employee);
         }
@@ -90,21 +87,20 @@ namespace EmpManagementWebApp.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
-            var employee = await _context.Employees.FindAsync(id);
+            var employee = await _employeesBo.GetByIdAsync(id);
             if (employee == null)
             {
                 return NotFound();
             }
 
-            _context.Employees.Remove(employee);
-            await _context.SaveChangesAsync();
+            await _employeesBo.DeleteAsync(employee);
 
             return NoContent();
         }
 
-        private bool EmployeeExists(int id)
+        private Task<bool> EmployeeExistsAsync(int id)
         {
-            return _context.Employees.Any(e => e.Id == id);
+            return _employeesBo.ExistsAsync(id);
         }
     }
 }
